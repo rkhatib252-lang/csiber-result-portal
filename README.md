@@ -81,6 +81,12 @@ The repository also includes test-regression.js; review its prerequisites and da
 | .github/ | GitHub configuration |
 | middleware.ts | Request middleware |
 
+## Login throttling
+
+Both login endpoints use a PostgreSQL-backed, atomic per-identifier limit of 10 attempts per 10 minutes, including successful attempts. The limit applies across server instances. Identifiers are stored as keyed digests. Requests over the limit return HTTP 429 and Retry-After.
+
+The additive LoginRateLimit migration must be applied to an approved isolated test database before testing login. Existing deployments require a reviewed migration and AUTH_SECRET configuration before rollout. Do not deploy this branch until these prerequisites are met. Configure periodic deletion of expired throttle records and trusted gateway-level request limits before public deployment: per-account throttling alone does not stop distributed account enumeration or account lockout abuse.
+
 ## Security and contributions
 
 Use synthetic records only. Do not publish real student results, credentials or database dumps. See [Security policy](SECURITY.md), [Contribution guide](CONTRIBUTING.md) and [License](LICENSE).
