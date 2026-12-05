@@ -4,10 +4,13 @@ import { verifyPassword, createToken, getTokenName, getCookieOptions, normalizeE
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    }
     const { email, password } = body as { email?: string; password?: string };
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email.trim() || email.length > 254 || typeof password !== 'string' || !password || new TextEncoder().encode(password).length > 72) {
       return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
     }
 
