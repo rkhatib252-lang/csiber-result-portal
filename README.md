@@ -45,7 +45,7 @@ npm.cmd ci
 if (-not (Test-Path .env)) { Copy-Item .env.example .env -ErrorAction Stop }
 ```
 
-Only copy the example if no local .env exists; preserve any existing configuration. Edit .env locally and set DATABASE_URL to the dedicated database. Set SEED_ADMIN_PASSWORD if using the demo seed. Never commit credentials.
+Only copy the example if no local .env exists; preserve any existing configuration. Edit .env locally and set DATABASE_URL to the dedicated database. Set SEED_ADMIN_PASSWORD if using the demo seed. Set AUTH_SECRET to a unique cryptographically random value of at least 32 UTF-8 bytes in every environment. Generate one locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and store it only in your local environment or deployment secret manager. Rotating the secret invalidates existing sessions. Never commit credentials.
 
 Review the Prisma schema and available migrations before database setup. For a new, disposable development database only, the following initializes the schema; do not point this command at an existing or production database.
 
@@ -63,6 +63,7 @@ Optional demo data: review prisma/seed.ts before running npm.cmd run db:seed. Ru
 
 ```powershell
 npm.cmd run lint
+node --test tests/auth-security.test.cjs
 npx.cmd tsc --noEmit
 npm.cmd run build
 ```
