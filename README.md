@@ -1,5 +1,7 @@
 # CSIBER Result Portal
 
+[![CI](https://github.com/rkhatib252-lang/csiber-result-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/rkhatib252-lang/csiber-result-portal/actions/workflows/ci.yml)
+
 Academic result management application built with Next.js, Prisma and PostgreSQL.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs) ![React](https://img.shields.io/badge/React-19-20232A?logo=react) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
@@ -40,7 +42,7 @@ Prerequisites: Git, Node.js 22 or newer supported LTS release, npm and PostgreSQ
 git clone https://github.com/rkhatib252-lang/csiber-result-portal.git
 cd csiber-result-portal
 npm.cmd ci
-Copy-Item .env.example .env -ErrorAction Stop
+if (-not (Test-Path .env)) { Copy-Item .env.example .env -ErrorAction Stop }
 ```
 
 Only copy the example if no local .env exists; preserve any existing configuration. Edit .env locally and set DATABASE_URL to the dedicated database. Set SEED_ADMIN_PASSWORD if using the demo seed. Never commit credentials.
