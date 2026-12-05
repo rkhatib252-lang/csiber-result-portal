@@ -132,3 +132,12 @@ enum Role {
   ADMIN
   STUDENT
 }
+
+// Shared fixed-window login throttling across application instances.
+model LoginRateLimit {
+  key       String   @id @db.VarChar(64)
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

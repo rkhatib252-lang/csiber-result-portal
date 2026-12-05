@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { checkLoginRateLimit } from '@/lib/login-rate-limit';
 import { verifyPassword, createToken, getTokenName, getCookieOptions, normalizeEmail, isValidEmail } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    }
     const { email, password } = body as { email?: string; password?: string };
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email.trim() || email.length > 100 || typeof password !== 'string' || !password || new TextEncoder().encode(password).length > 72) {
       return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
     }
 
@@ -16,6 +20,8 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedEmail = normalizeEmail(email);
+    const limited = await checkLoginRateLimit('email', normalizedEmail);
+    if (limited) return limited;
     const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (!user) {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });

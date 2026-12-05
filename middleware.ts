@@ -4,18 +4,16 @@ import { verifyToken, getTokenName } from '@/lib/auth';
 
 const ADMIN_PREFIXES = ['/admin', '/api/admin'];
 const STUDENT_PREFIXES = ['/student', '/result', '/api/result'];
-const PUBLIC_STUDENT_APIS = ['/api/result/verify'];
+const PUBLIC_ROUTES = new Set(['/admin/login', '/student/login', '/api/result/verify']);
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAdminRoute = ADMIN_PREFIXES.some(p => pathname.startsWith(p));
   const isStudentRoute = STUDENT_PREFIXES.some(p => pathname.startsWith(p));
-  const isPublicStudentAPI = PUBLIC_STUDENT_APIS.some(p => pathname.startsWith(p));
+  if (PUBLIC_ROUTES.has(pathname)) return NextResponse.next();
 
   if (!isAdminRoute && !isStudentRoute) return NextResponse.next();
-
-  if (isStudentRoute && isPublicStudentAPI) return NextResponse.next();
 
   if (isAdminRoute) {
     return handleAdminAuth(request, pathname);
