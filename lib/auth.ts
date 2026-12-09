@@ -3,11 +3,8 @@ import { SignJWT, jwtVerify } from 'jose';
 
 function getAuthSecret(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
-  if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('AUTH_SECRET environment variable is required in production');
-    }
-    return new TextEncoder().encode('dev-secret-change-me');
+  if (!secret || new TextEncoder().encode(secret).length < 32) {
+    throw new Error('AUTH_SECRET must contain at least 32 bytes');
   }
   return new TextEncoder().encode(secret);
 }
@@ -32,7 +29,7 @@ export async function createToken(payload: Record<string, unknown>): Promise<str
 
 export async function verifyToken(token: string): Promise<Record<string, unknown> | null> {
   try {
-    const { payload } = await jwtVerify(token, getAuthSecret());
+    const { payload } = await jwtVerify(token, getAuthSecret(), { algorithms: ['HS256'], requiredClaims: ['sub', 'iat', 'exp'] });
     return payload;
   } catch {
     return null;
